@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --ops-bg: #070b09;
+  --ops-surface: #0c1210;
+  --ops-surface-elevated: #101815;
+  --ops-border: #1a2420;
+  --ops-border-strong: #26352f;
+  --ops-mint: #2ce5b5;
+  --ops-mint-soft: #7cffd9;
+  --ops-ink: #eef3f1;
+  --ops-muted: #8b9d96;
+}
+
+body {
+  background-color: var(--ops-bg);
+  color: var(--ops-ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Subtle architectural grid & ambient forest-emerald light inspired by ZeBeyond */
+.ops-ambient-canvas {
+  background-color: #070b09;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 72% -8%, rgba(22, 148, 112, 0.22), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 12% 100%, rgba(16, 110, 82, 0.14), transparent 60%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+.ops-card {
+  background-color: #0c1210;
+  border: 1px solid #1a2420;
+}
+
+.ops-input {
+  background-color: #080d0b;
+  border: 1px solid #202d28;
+  color: #eef3f1;
+}
+
+.ops-input::placeholder {
+  color: #5b6d66;
+}
+
+.ops-input:focus {
+  outline: none;
+  border-color: #2ce5b5;
+  box-shadow: 0 0 0 1px rgba(44, 229, 181, 0.25);
+}
+
+/* Refined dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070b09;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2c27;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2c4039;
+}
