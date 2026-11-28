@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opsmate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opsmate_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-opsmate}
+    ports:
+      - "5432:5432"
+    volumes:
+      - opsmate_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-opsmate} -d ${POSTGRES_DB:-opsmate}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  demo-service:
+    build:
+      context: ./infra/demo-service
+    restart: unless-stopped
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/auth', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./apps/api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://opsmate:opsmate_dev_password@postgres:5432/opsmate}
+      DATABASE_SYNC_URL: ${DATABASE_SYNC_URL:-postgresql+psycopg://opsmate:opsmate_dev_password@postgres:5432/opsmate}
+      UPLOAD_DIR: /app/uploads
+      FASTEMBED_CACHE_PATH: /app/.fastembed_cache
+      HEALTH_CHECK_ALLOW_PRIVATE_HOSTS: ${HEALTH_CHECK_ALLOW_PRIVATE_HOSTS-demo-service:8080,demo-service}
+    ports:
+      - "8000:8000"
+    volumes:
+      - opsmate_uploads:/app/uploads
+      - opsmate_fastembed_cache:/app/.fastembed_cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  opsmate_pgdata:
+  opsmate_uploads:
+  opsmate_fastembed_cache:
