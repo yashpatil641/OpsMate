@@ -117,14 +117,16 @@ async def run_investigation_turn(
             final_answer = (completion.content or "").strip()
             break
 
-        assistant_tool_calls_payload = [
-            {
+        assistant_tool_calls_payload = []
+        for tc in completion.tool_calls:
+            tc_payload: dict[str, Any] = {
                 "id": tc.id,
                 "type": "function",
                 "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
             }
-            for tc in completion.tool_calls
-        ]
+            if tc.extra_content:
+                tc_payload["extra_content"] = tc.extra_content
+            assistant_tool_calls_payload.append(tc_payload)
         messages.append(
             {
                 "role": "assistant",

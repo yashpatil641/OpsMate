@@ -17,6 +17,7 @@ class LLMToolCall:
     id: str
     name: str
     arguments: dict[str, Any]
+    extra_content: dict[str, Any] | None = None
 
 
 @dataclass
@@ -99,8 +100,20 @@ class OpenAICompatibleLLMProvider:
                         args = {}
                 except json.JSONDecodeError:
                     args = {}
+                extra_content = getattr(tc, "extra_content", None)
+                if (
+                    extra_content is None
+                    and hasattr(tc, "model_extra")
+                    and isinstance(tc.model_extra, dict)
+                ):
+                    extra_content = tc.model_extra.get("extra_content")
                 parsed_calls.append(
-                    LLMToolCall(id=tc.id, name=tc.function.name, arguments=args)
+                    LLMToolCall(
+                        id=tc.id,
+                        name=tc.function.name,
+                        arguments=args,
+                        extra_content=extra_content if isinstance(extra_content, dict) else None,
+                    )
                 )
         return LLMCompletionResult(
             content=msg.content,
